@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   CheckSquare,
   Hash,
-  Home,
   Info,
   ListTodo,
   LogOut,
@@ -249,13 +248,6 @@ export function AppShell({
           >
             <UserCog className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="truncate">Profile & Account</span>
-          </Link>
-          <Link
-            to="/"
-            className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800/70 dark:hover:text-zinc-100"
-          >
-            <Home className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="truncate">Home</span>
           </Link>
           <Link
             to="/about"

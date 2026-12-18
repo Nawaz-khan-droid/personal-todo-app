@@ -112,6 +112,15 @@ export function AboutPage() {
                   nothing turns falsely overdue mid-afternoon.
                 </p>
               </div>
+              <div className="min-w-0 space-y-1">
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-100">
+                  Focus by priority, finish step by step
+                </h3>
+                <p className="break-words text-sm leading-relaxed text-slate-600 dark:text-zinc-400">
+                  Sort today&apos;s list by high-priority work and break big tasks into simple
+                  checklist steps to close out the day cleanly.
+                </p>
+              </div>
             </div>
           </section>
 

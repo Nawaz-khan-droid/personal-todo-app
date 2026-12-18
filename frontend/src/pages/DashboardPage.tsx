@@ -214,14 +214,14 @@ export function DashboardPage({ forcedView }: { forcedView?: TaskView }) {
       setConflictBanner('');
       const next = new URLSearchParams();
       if (tag) {
-        next.set('view', 'all');
+        if (!forcedView) next.set('view', 'all');
         next.set('tag', tag);
-      } else if (activeView !== 'today') {
+      } else if (activeView !== 'today' && !forcedView) {
         next.set('view', activeView);
       }
       setSearchParams(next, { replace: true });
     },
-    [activeView, setSearchParams]
+    [activeView, forcedView, setSearchParams]
   );
 
   const refreshSummary = useCallback(async () => {

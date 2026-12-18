@@ -16,7 +16,7 @@
 
 # Personal To-Do App
 
-**Personal To-Do App** is a full-stack multi-user task management application engineered with React 19, TypeScript, Vite, Tailwind CSS v4, Node.js/Express, and MongoDB Atlas. Every task is strictly scoped to its authenticated owner at the database query boundary, paired with multi-device session revocation, optimistic concurrency control (`409 Conflict`), MongoDB TTL brute-force protection, a day-wise calendar agenda, and atomic account erasure.
+**[Personal To-Do App](https://personal-todo-v2.vercel.app/)** is a full-stack multi-user task management application engineered with React 19, TypeScript, Vite, Tailwind CSS v4, Node.js/Express, and MongoDB Atlas. Every task is strictly scoped to its authenticated owner at the database query boundary, paired with multi-device session revocation, optimistic concurrency control (`409 Conflict`), MongoDB TTL brute-force protection, a day-wise calendar agenda, and atomic account erasure.
 
 ---
 

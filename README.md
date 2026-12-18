@@ -158,11 +158,12 @@ Personal To-Do App/
 ├── scripts/
 │   ├── e2e-verify.mjs                # Real-browser multi-user E2E & screenshot runner
 │   └── verify-security.mjs           # Automated repo, TS, cookie, CSP, DB & Vercel security gate
+├── docker/
+│   └── Dockerfile                    # Multi-stage Node 24 Alpine production image
 ├── .dockerignore
 ├── .env.example
 ├── .gitignore
 ├── .vercelignore
-├── Dockerfile                        # Multi-stage Node 24 Alpine production image
 ├── docker-compose.yml                # App + MongoDB 8 single-node replica set
 ├── package.json                      # Root npm workspaces (Node 24.x)
 └── vercel.json                       # bom1 region, security headers, /api/(.*) -> /api, SPA fallback

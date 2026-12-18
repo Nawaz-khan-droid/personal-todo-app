@@ -4,10 +4,10 @@
 !.env.example
 
 # Local test, Docker, and documentation-only assets
-docs/
-scripts/
-Dockerfile
-docker-compose.yml
-.dockerignore
+/docs/
+/scripts/
+/docker/
+/docker-compose.yml
+/.dockerignore
 *.log
-coverage/
+/coverage/

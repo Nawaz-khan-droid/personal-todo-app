@@ -4,6 +4,33 @@ import { PublicLayout } from '../components/PublicLayout.tsx';
 import { useAuth } from '../context/AuthContext.tsx';
 import { useSeo } from '../utils/seo.ts';
 
+interface RoadmapItem {
+  title: string;
+  description: string;
+}
+
+const WHATS_NEXT_ITEMS: RoadmapItem[] = [
+  {
+    title: 'Built-In Focus Timers & Completion Insights',
+    description: 'Optional per-task Pomodoro timers and quiet progress streaks.',
+  },
+  {
+    title: 'Two-Way Calendar Time-Blocking',
+    description:
+      'Viewing tasks alongside external calendar events so you don’t overbook your day.',
+  },
+  {
+    title: 'Voice & Message Review Inbox',
+    description:
+      'Capturing tasks from voice notes or WhatsApp/Telegram forwards into a staging inbox for verification before scheduling.',
+  },
+  {
+    title: 'Quiet-Hours Digests & Opt-In Shared Lists',
+    description:
+      'Fine-grained reminder digests without alert fatigue, plus optional household list sharing isolated from private personal tasks.',
+  },
+];
+
 export function AboutPage() {
   const { user } = useAuth();
 
@@ -14,7 +41,7 @@ export function AboutPage() {
       name: 'About Personal To-Do',
       url: typeof window !== 'undefined' ? `${window.location.origin}/about` : undefined,
       description:
-        'Calm productivity workflow, task prioritization guide, and creator attribution for Personal To-Do.',
+        'Calm, private-by-default task planning philosophy, creator attribution, and upcoming additions for Personal To-Do.',
       mainEntity: {
         '@type': 'SoftwareApplication',
         name: 'Personal To-Do',
@@ -28,9 +55,9 @@ export function AboutPage() {
   );
 
   useSeo({
-    title: 'About Personal To-Do | Calm Daily Task Workflow & Design',
+    title: 'About Personal To-Do | Calm Private Task Planning',
     description:
-      'Learn how Personal To-Do supports calm productivity, clutter-free daily task prioritization, private task ownership, and transparent web engineering.',
+      'Discover Personal To-Do’s calm, private-by-default design philosophy, engineering attribution, and upcoming additions on our product roadmap.',
     robots: 'index, follow',
     canonicalPath: '/about',
     ogType: 'website',
@@ -39,94 +66,30 @@ export function AboutPage() {
 
   return (
     <PublicLayout>
-      <article className="mx-auto max-w-3xl space-y-8 rounded-2xl border border-slate-200 bg-white p-5 sm:p-8 dark:border-zinc-800 dark:bg-zinc-900">
+      <article className="mx-auto max-w-4xl space-y-8 rounded-2xl border border-slate-200 bg-white p-[clamp(1.25rem,3vw,2rem)] dark:border-zinc-800 dark:bg-zinc-900">
         <header className="min-w-0 space-y-2 border-b border-slate-100 pb-6 dark:border-zinc-800">
-          <h1 className="break-words text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl dark:text-zinc-100">
-            Calm productivity and clear daily focus without clutter
+          <h1 className="break-words text-[clamp(1.6rem,3.2vw,2.15rem)] leading-tight font-semibold tracking-tight text-slate-900 dark:text-zinc-100">
+            About Personal To-Do
           </h1>
           <p className="break-words text-sm leading-relaxed text-slate-600 sm:text-base dark:text-zinc-400">
-            Personal To-Do is built around a simple premise: a personal task manager should help you
-            finish what matters today instead of demanding time to maintain complex boards.
+            Personal To-Do is built for calm, private-by-default daily planning—helping you focus
+            on real commitments instead of managing noisy feeds or auto-generated subtask busywork.
           </p>
         </header>
 
-        <section className="min-w-0 space-y-4">
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-zinc-100">
-            How to prioritize daily tasks without overwhelm
-          </h2>
-
-          <div className="space-y-4">
-            <div className="min-w-0 space-y-1">
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-100">
-                1. Capture tasks quickly before scheduling them
-              </h3>
-              <p className="break-words text-sm leading-relaxed text-slate-600 dark:text-zinc-400">
-                Keep quick thoughts out of your head immediately. Not every task needs an exact
-                clock reminder right away—undated tasks stay neatly queued below timed items so
-                today&apos;s deadlines remain visible first.
-              </p>
-            </div>
-
-            <div className="min-w-0 space-y-1">
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-100">
-                2. Separate timed commitments from all-day goals
-              </h3>
-              <p className="break-words text-sm leading-relaxed text-slate-600 dark:text-zinc-400">
-                Use timed due dates for meetings or strict handoffs, and mark flexible daily tasks
-                as All-day so they never trigger distracting afternoon overdue warnings while you
-                are still working through your day.
-              </p>
-            </div>
-
-            <div className="min-w-0 space-y-1">
-              <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-100">
-                3. Review one day or one week at a time
-              </h3>
-              <p className="break-words text-sm leading-relaxed text-slate-600 dark:text-zinc-400">
-                Start each morning in Today to tackle overdue items first, then use the Calendar
-                Week and Day views to balance tomorrow&apos;s workload before it piles up.
-              </p>
-            </div>
-          </div>
-        </section>
-
         <section className="min-w-0 space-y-3">
           <h2 className="text-lg font-semibold text-slate-900 dark:text-zinc-100">
-            Core product principles
-          </h2>
-          <ul className="space-y-2.5 text-sm leading-relaxed text-slate-600 dark:text-zinc-400">
-            <li className="break-words">
-              <strong className="font-semibold text-slate-900 dark:text-zinc-100">
-                Private by design:
-              </strong>{' '}
-              Every task, checklist, and tag is isolated to its creator account on the server with
-              zero shared workspaces or admin snooping.
-            </li>
-            <li className="break-words">
-              <strong className="font-semibold text-slate-900 dark:text-zinc-100">
-                Low eye strain &amp; fast interaction:
-              </strong>{' '}
-              Muted light and dark color palettes, instant search cancellation, and full keyboard
-              and touch accessibility down to 320px screens.
-            </li>
-            <li className="break-words">
-              <strong className="font-semibold text-slate-900 dark:text-zinc-100">
-                Complete user ownership:
-              </strong>{' '}
-              Sign out per browser or delete your entire account and saved data anytime directly
-              from your profile settings.
-            </li>
-          </ul>
-        </section>
-
-        <section className="min-w-0 space-y-2 border-t border-slate-100 pt-6 dark:border-zinc-800">
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-zinc-100">
-            Creator, engineering &amp; transparency
+            Calm &amp; Private by Default
           </h2>
           <p className="break-words text-sm leading-relaxed text-slate-600 dark:text-zinc-400">
-            Personal To-Do was designed and engineered by Nawaz Khan as an open, verifiable
-            full-stack React, TypeScript, Express, and MongoDB application. Inspect the source code
-            and architecture documentation on{' '}
+            Most task apps overwhelm your day with constant notification noise, shared workspaces
+            you did not ask for, and bloated sidebars. Personal To-Do stays focused on a single
+            account owner: every task, note, tag, and checklist belongs strictly to you, with clean
+            light and dark themes that work comfortably from narrow phones to desktop screens.
+          </p>
+          <p className="break-words text-sm leading-relaxed text-slate-600 dark:text-zinc-400">
+            Designed and built by Nawaz Khan using React, TypeScript, Express, and MongoDB. You can
+            inspect the source code on{' '}
             <a
               href="https://github.com/Nawaz-khan-droid/Personal-To-Do-App"
               target="_blank"
@@ -137,23 +100,51 @@ export function AboutPage() {
             </a>{' '}
             or read our{' '}
             <Link
-              to="/privacy"
+              to="/privacy-terms"
               className="font-medium text-indigo-600 hover:underline dark:text-indigo-400"
             >
               Privacy &amp; Terms
             </Link>
             .
           </p>
+        </section>
 
-          <div className="pt-3">
-            <Link
-              to={user ? '/dashboard' : '/register'}
-              className="inline-flex min-h-11 items-center rounded-xl bg-slate-900 px-5 text-sm font-medium text-white hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-500"
-            >
-              {user ? 'Go to workspace' : 'Create your free account'}
-            </Link>
+        <section className="min-w-0 space-y-4">
+          <div>
+            <h2 className="text-lg font-semibold text-slate-900 dark:text-zinc-100">
+              What&apos;s Next
+            </h2>
+            <p className="mt-1 text-sm text-slate-600 dark:text-zinc-400">
+              Thoughtful additions planned for future releases while preserving a quiet, private
+              core experience.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-4">
+            {WHATS_NEXT_ITEMS.map((item) => (
+              <div
+                key={item.title}
+                className="min-w-0 rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-zinc-800 dark:bg-zinc-950/60"
+              >
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-100">
+                  {item.title}
+                </h3>
+                <p className="mt-1.5 break-words text-sm leading-relaxed text-slate-600 dark:text-zinc-400">
+                  {item.description}
+                </p>
+              </div>
+            ))}
           </div>
         </section>
+
+        <div className="border-t border-slate-100 pt-5 dark:border-zinc-800">
+          <Link
+            to={user ? '/dashboard' : '/register'}
+            className="box-border inline-flex h-11 items-center justify-center rounded-xl bg-indigo-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-indigo-500"
+          >
+            {user ? 'Open your workspace' : 'Get started free'}
+          </Link>
+        </div>
       </article>
     </PublicLayout>
   );

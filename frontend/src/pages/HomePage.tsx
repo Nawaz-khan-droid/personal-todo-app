@@ -6,11 +6,10 @@ import {
   Check,
   ChevronDown,
   ListChecks,
-  ShieldCheck,
-  Smartphone,
+  Search,
+  Zap,
 } from 'lucide-react';
 import { PublicLayout } from '../components/PublicLayout.tsx';
-import { useAuth } from '../context/AuthContext.tsx';
 import { useSeo } from '../utils/seo.ts';
 
 interface FaqItem {
@@ -22,27 +21,22 @@ const HOME_FAQS: FaqItem[] = [
   {
     question: 'How do I schedule both timed tasks and all-day tasks?',
     answer:
-      'Pick any date inside the New Task or Edit Task sheet and toggle All-day task on, or leave it off to choose an exact clock time in your local timezone. All-day tasks stay active until midnight without turning overdue mid-day.',
+      'Pick any date inside New Task or Edit Task and toggle All-day task on, or leave it off to choose an exact clock time in your local timezone. All-day tasks stay active through the whole day without turning overdue prematurely.',
+  },
+  {
+    question: 'Can I quickly add a task without opening the full editor?',
+    answer:
+      'Yes. Use the rapid quick-add bar at the top of your workspace to type a title, pick a priority level, and press Enter immediately, or open the full modal whenever you want notes, tags, checklists, and calendar scheduling.',
   },
   {
     question: 'Can I access my daily task list on both mobile and desktop?',
     answer:
-      'Yes. Personal To-Do adapts automatically from desktop sidebars down to 320px mobile screens with a slide-over menu and quick-add button, keeping your tasks and light or dark theme synced across every signed-in browser.',
-  },
-  {
-    question: 'Are my personal tasks private from other users?',
-    answer:
-      'Every task, note, tag, and checklist belongs strictly to the signed-in account that created it. There are no public feeds, shared boards, or admin accounts, and every request verifies ownership on the server before returning data.',
-  },
-  {
-    question: 'What happens if I edit the same task on two devices at once?',
-    answer:
-      'If a task was already changed in another browser tab or device, Personal To-Do blocks the outdated save so nothing gets overwritten silently and gives you a one-click reload button to fetch the latest version.',
+      'Yes. Personal To-Do adapts cleanly across phones, tablets, and desktops with a responsive sidebar drawer, quick-add button, and saved Light or Dark theme synced across every browser you sign in on.',
   },
   {
     question: 'How do I permanently delete my account and task data?',
     answer:
-      'Open Profile & Account, select Delete account & all data, and confirm your current password. Your profile, all saved tasks, and every active device sign-in are erased permanently at once.',
+      'Open Profile & Account, choose Delete Account & Data, and confirm your current password. Your profile, all saved tasks, and every active browser sign-in are erased permanently right away.',
   },
 ];
 
@@ -217,7 +211,6 @@ const INITIAL_PREVIEW_TASKS: Record<PreviewDayKey, PreviewTask[]> = {
 };
 
 export function HomePage() {
-  const { user } = useAuth();
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [selectedDay, setSelectedDay] = useState<PreviewDayKey>('wed');
   const [previewTasksByDay, setPreviewTasksByDay] =
@@ -261,11 +254,11 @@ export function HomePage() {
             priceCurrency: 'USD',
           },
           featureList: [
-            'Private single-owner task lists',
-            'Day-wise week and day calendar views',
-            'All-day and local-timezone due dates',
-            'Priority levels, tags, notes, and checklists',
-            'Instant self-service account and data deletion',
+            'Today, Upcoming, Overdue, and Completed views with live summary counters',
+            'Rapid Enter quick-add bar with inline priority selection',
+            'Day-wise Calendar and Agenda view with All day scheduling',
+            'Instant search across tasks, notes, and tags',
+            'Light and Dark mode with private user-owned workspace',
           ],
         },
         {
@@ -285,9 +278,9 @@ export function HomePage() {
   );
 
   useSeo({
-    title: 'Personal To-Do App | Private Daily Task & Calendar Planner',
+    title: 'Personal To-Do | Private Daily Task & Calendar Planner',
     description:
-      'Organize daily priorities, all-day tasks, checklists, and week schedules in a calm, private personal to-do list app built for mobile and desktop.',
+      'Organize Today, Upcoming, Overdue, and Completed tasks with notes, tags, checklists, and a day-wise calendar in a private workspace.',
     robots: 'index, follow',
     canonicalPath: '/',
     ogType: 'website',
@@ -296,11 +289,11 @@ export function HomePage() {
 
   return (
     <PublicLayout>
-      <div className="space-y-14 sm:space-y-16">
+      <div className="space-y-[clamp(3rem,6vw,4.25rem)]">
         {/* Hero + Interactive Workspace Preview Card */}
         <section
           aria-labelledby="home-hero-title"
-          className="grid gap-8 lg:grid-cols-12 lg:items-center"
+          className="grid gap-[clamp(1.75rem,4vw,2.75rem)] lg:grid-cols-12 lg:items-center"
         >
           <div className="min-w-0 space-y-5 lg:col-span-6">
             <p className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
@@ -308,57 +301,36 @@ export function HomePage() {
             </p>
             <h1
               id="home-hero-title"
-              className="break-words text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl dark:text-zinc-100"
+              className="break-words text-[clamp(1.75rem,3.6vw,2.35rem)] leading-[1.15] font-semibold tracking-tight text-slate-900 dark:text-zinc-100"
             >
               A calm personal to-do list and daily task planner
             </h1>
-            <p className="break-words text-base leading-relaxed text-slate-600 dark:text-zinc-400">
-              Organize today&apos;s priorities, checklists, and day-wise calendar schedules in one
-              quiet space designed for mobile and desktop. Every task belongs exclusively to your
-              account.
+            <p className="break-words text-[clamp(0.95rem,1.5vw,1.05rem)] leading-relaxed text-slate-600 dark:text-zinc-400">
+              Organize Today, Upcoming, Overdue, and Completed work with checklists, notes, tags,
+              and a day-wise calendar in one quiet workspace built for mobile and desktop.
             </p>
 
             {/* Symmetrical Hero CTAs */}
             <div className="flex flex-col items-stretch gap-3 pt-1 sm:flex-row sm:items-center">
-              {user ? (
-                <>
-                  <Link
-                    to="/dashboard"
-                    className="box-border inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 text-sm font-semibold text-white transition-colors hover:bg-indigo-500"
-                  >
-                    <span>Open workspace</span>
-                    <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  </Link>
-                  <Link
-                    to="/calendar"
-                    className="box-border inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-6 text-sm font-semibold text-slate-900 transition-colors hover:bg-slate-100 dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-100 dark:hover:bg-zinc-800"
-                  >
-                    View calendar
-                  </Link>
-                </>
-              ) : (
-                <>
-                  <Link
-                    to="/register"
-                    className="box-border inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 text-sm font-semibold text-white transition-colors hover:bg-indigo-500"
-                  >
-                    <span>Start organizing for free</span>
-                    <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  </Link>
-                  <Link
-                    to="/login"
-                    className="box-border inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-6 text-sm font-semibold text-slate-900 transition-colors hover:bg-slate-100 dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-100 dark:hover:bg-zinc-800"
-                  >
-                    Sign in
-                  </Link>
-                </>
-              )}
+              <Link
+                to="/register"
+                className="box-border inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 text-sm font-semibold text-white transition-colors hover:bg-indigo-500"
+              >
+                <span>Get started free</span>
+                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </Link>
+              <Link
+                to="/login"
+                className="box-border inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-6 text-sm font-semibold text-slate-900 transition-colors hover:bg-slate-100 dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-100 dark:hover:bg-zinc-800"
+              >
+                Sign in
+              </Link>
             </div>
           </div>
 
           {/* Interactive Local-State Workspace Preview Card */}
           <div className="min-w-0 lg:col-span-6">
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5 dark:border-zinc-800 dark:bg-zinc-900">
+            <div className="rounded-2xl border border-slate-200 bg-white p-[clamp(1rem,2.5vw,1.25rem)] shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
               <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-zinc-800">
                 <div className="min-w-0">
                   <p className="text-xs font-medium text-indigo-600 dark:text-indigo-400">
@@ -391,7 +363,7 @@ export function HomePage() {
                       type="button"
                       onClick={() => setSelectedDay(slot.key)}
                       aria-pressed={isActive}
-                      aria-label={`${slot.heading}`}
+                      aria-label={slot.heading}
                       className={`flex min-h-11 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-lg border py-1.5 text-xs transition-colors ${
                         isActive
                           ? 'border-slate-900 bg-slate-900 font-semibold text-white dark:border-indigo-500 dark:bg-indigo-600'
@@ -415,10 +387,7 @@ export function HomePage() {
               </div>
 
               {/* Interactive Sample Task Rows */}
-              <div
-                key={selectedDay}
-                className="mt-3 space-y-2 transition-opacity duration-150"
-              >
+              <div key={selectedDay} className="mt-3 space-y-2 transition-opacity duration-150">
                 {activeDayTasks.map((item) => (
                   <button
                     key={item.id}
@@ -465,88 +434,87 @@ export function HomePage() {
           </div>
         </section>
 
-        {/* Feature Breakdown */}
+        {/* Intrinsic Fluid Feature Grid (Live Workspace Features Only) */}
         <section aria-labelledby="home-features-heading" className="space-y-6">
           <div className="max-w-2xl">
             <h2
               id="home-features-heading"
-              className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-zinc-100"
+              className="text-[clamp(1.35rem,2.4vw,1.65rem)] font-semibold tracking-tight text-slate-900 dark:text-zinc-100"
             >
-              Built for focused daily planning
+              Everything included in your workspace
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-zinc-400">
-              Clear views, flexible scheduling, and strict account privacy without noisy timelines
-              or clutter.
+              Focused views, fast keyboard entry, flexible day-wise scheduling, and strict privacy
+              for your personal tasks.
             </p>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <article className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
-              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-800 dark:bg-zinc-800 dark:text-zinc-200">
-                <CalendarDays className="h-5 w-5" aria-hidden="true" />
-              </div>
-              <h3 className="text-base font-semibold text-slate-900 dark:text-zinc-100">
-                Day-wise calendar and all-day tasks
-              </h3>
-              <p className="mt-1.5 break-words text-sm leading-relaxed text-slate-600 dark:text-zinc-400">
-                Switch between Week agenda and Day views, browse a 7-day strip, and choose exact
-                local times or an All-day toggle without premature overdue warnings.
-              </p>
-            </article>
-
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-4">
             <article className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
               <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-800 dark:bg-zinc-800 dark:text-zinc-200">
                 <ListChecks className="h-5 w-5" aria-hidden="true" />
               </div>
               <h3 className="text-base font-semibold text-slate-900 dark:text-zinc-100">
-                Notes, tags, and checklists
+                Today, Upcoming, Overdue &amp; Completed views
               </h3>
               <p className="mt-1.5 break-words text-sm leading-relaxed text-slate-600 dark:text-zinc-400">
-                Break bigger goals into checklist steps, attach helpful notes, set priority levels,
-                and search across titles, notes, and tags instantaneously.
+                Track what matters right now with live summary counters, clickable bucket filters,
+                and a daily completion progress bar.
               </p>
             </article>
 
             <article className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
               <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-800 dark:bg-zinc-800 dark:text-zinc-200">
-                <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+                <Zap className="h-5 w-5" aria-hidden="true" />
               </div>
               <h3 className="text-base font-semibold text-slate-900 dark:text-zinc-100">
-                Strictly private single-owner lists
+                Rapid Enter quick-add &amp; rich task details
               </h3>
               <p className="mt-1.5 break-words text-sm leading-relaxed text-slate-600 dark:text-zinc-400">
-                Only you can read, update, complete, or delete your tasks. Permanently remove your
-                account and saved task list anytime with password confirmation.
+                Add tasks directly from the quick-add bar with inline priority selection, or open the
+                editor for notes, tags, and checklist steps.
               </p>
             </article>
 
             <article className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
               <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-800 dark:bg-zinc-800 dark:text-zinc-200">
-                <Smartphone className="h-5 w-5" aria-hidden="true" />
+                <CalendarDays className="h-5 w-5" aria-hidden="true" />
               </div>
               <h3 className="text-base font-semibold text-slate-900 dark:text-zinc-100">
-                Responsive across mobile and desktop
+                Day-wise Calendar &amp; Agenda view
               </h3>
               <p className="mt-1.5 break-words text-sm leading-relaxed text-slate-600 dark:text-zinc-400">
-                Use light or dark mode comfortably from narrow mobile viewports to widescreen
-                monitors, with 30-day &ldquo;Keep me signed in&rdquo; continuity and multi-tab
-                protection.
+                Browse your week by day, plan focused single-day schedules, and pick exact local
+                times or All-day scheduling with one toggle.
+              </p>
+            </article>
+
+            <article className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
+              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-800 dark:bg-zinc-800 dark:text-zinc-200">
+                <Search className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <h3 className="text-base font-semibold text-slate-900 dark:text-zinc-100">
+                Instant search, priority sorting &amp; private ownership
+              </h3>
+              <p className="mt-1.5 break-words text-sm leading-relaxed text-slate-600 dark:text-zinc-400">
+                Search tasks, notes, or tags immediately, switch Light or Dark mode, and keep full
+                control over your account including instant deletion.
               </p>
             </article>
           </div>
         </section>
 
-        {/* Conversational AEO & GEO FAQ */}
+        {/* Bottom Frequently Asked Questions */}
         <section aria-labelledby="home-faq-heading" className="space-y-4">
           <div>
             <h2
               id="home-faq-heading"
-              className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-zinc-100"
+              className="text-[clamp(1.35rem,2.4vw,1.65rem)] font-semibold tracking-tight text-slate-900 dark:text-zinc-100"
             >
-              Frequently asked questions
+              Frequently Asked Questions
             </h2>
             <p className="mt-1 text-sm text-slate-600 dark:text-zinc-400">
-              Quick answers on task scheduling, privacy, and multi-device access.
+              Clear answers about daily scheduling, fast capture, and account privacy.
             </p>
           </div>
 

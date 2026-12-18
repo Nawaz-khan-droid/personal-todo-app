@@ -14,8 +14,8 @@ export function AuthLayout({ title, subtitle, children, footerPrompt }: AuthLayo
     <div className="flex min-h-dvh flex-col overflow-x-hidden bg-slate-50 dark:bg-zinc-950">
       <PublicHeader />
 
-      <div className="flex flex-1 flex-col justify-between px-4 py-8 sm:py-10">
-        <main className="mx-auto my-auto w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-7 dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="flex flex-1 flex-col justify-between px-[clamp(1rem,3vw,1.5rem)] py-[clamp(1.75rem,4vw,2.75rem)]">
+        <main className="mx-auto my-auto w-full max-w-md rounded-2xl border border-slate-200 bg-white p-[clamp(1.25rem,3vw,1.75rem)] shadow-xs dark:border-zinc-800 dark:bg-zinc-900">
           <div className="mb-6">
             <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-zinc-100">
               {title}
@@ -30,7 +30,7 @@ export function AuthLayout({ title, subtitle, children, footerPrompt }: AuthLayo
           <p className="break-words">
             By creating an account, you agree to our{' '}
             <Link
-              to="/privacy"
+              to="/privacy-terms"
               className="font-medium text-indigo-600 underline-offset-2 hover:underline dark:text-indigo-400"
             >
               Privacy &amp; Terms

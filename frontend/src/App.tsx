@@ -36,6 +36,18 @@ function SessionReconnectCard({ message, onRetry }: { message: string; onRetry: 
   );
 }
 
+/**
+ * Smart root: guests see the public landing page (/), while signed-in users land directly on Today.
+ */
+function RootRoute() {
+  const { user, loading, sessionError, retrySession } = useAuth();
+  if (loading) return <SessionLoader />;
+  if (!user && sessionError) {
+    return <SessionReconnectCard message={sessionError} onRetry={retrySession} />;
+  }
+  return user ? <DashboardPage /> : <HomePage />;
+}
+
 function ProtectedRoute({ children }: { children: ReactNode }) {
   const { user, loading, sessionError, retrySession } = useAuth();
   if (loading) return <SessionLoader />;
@@ -49,7 +61,7 @@ function ProtectedRoute({ children }: { children: ReactNode }) {
 function PublicOnlyRoute({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
   if (loading) return <SessionLoader />;
-  if (user) return <Navigate to="/dashboard" replace />;
+  if (user) return <Navigate to="/" replace />;
   return <>{children}</>;
 }
 
@@ -59,13 +71,15 @@ export function App() {
       <AuthProvider>
         <BrowserRouter>
           <Routes>
-            {/* Tier 1: Public indexable canonical website pages */}
-            <Route path="/" element={<HomePage />} />
-            <Route path="/about" element={<AboutPage />} />
-            <Route path="/privacy" element={<PrivacyPage />} />
-            <Route path="/privacy-terms" element={<Navigate to="/privacy" replace />} />
+            {/* Smart root: public landing page for guests, Today workspace for signed-in users */}
+            <Route path="/" element={<RootRoute />} />
 
-            {/* Tier 2: Guest-only authentication routes (noindex) */}
+            {/* Public indexable pages */}
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/privacy-terms" element={<PrivacyPage />} />
+            <Route path="/privacy" element={<Navigate to="/privacy-terms" replace />} />
+
+            {/* Guest-only authentication routes (noindex) */}
             <Route
               path="/login"
               element={
@@ -83,7 +97,7 @@ export function App() {
               }
             />
 
-            {/* Tier 3: Protected private application routes (noindex) */}
+            {/* Protected private application routes (noindex) */}
             <Route
               path="/dashboard"
               element={

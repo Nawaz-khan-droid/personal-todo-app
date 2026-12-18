@@ -27,8 +27,8 @@
 - **Task Management, Tags & Checklists:** Create, edit, complete/reopen, search, sort, and delete personal tasks with `title`, `description`, `priority` (`none`, `low`, `medium`, `high`), optional `dueAt` timestamps, an `All-day` toggle anchored to local day-end (`23:59:59.999`), tags (up to 5), and checklist steps (`subtasks`, up to 20).
 - **Overview Buckets & Day-Wise Calendar:** Live dashboard counters track `Today`, `Pending`, `Upcoming`, `Overdue`, and `Completed` items alongside a **Calendar** view featuring a 7-day interactive strip, grouped Week agenda, and focused Day schedule.
 - **Concurrency & Request Cancellation:** Enforces explicit `version` checks in atomic `findOneAndUpdate` mutations (`409 VERSION_CONFLICT` with a non-destructive reload banner in the UI) and cancels stale debounced searches via `AbortController`.
-- **Profile, Privacy & Terms, Atomic Erasure:** Update `name` and `email` (with `409` duplicate-email and stale-version checks), rotate passwords, review the `/privacy` tabbed Privacy Policy and Terms of Use (with `/privacy-terms` redirect), or permanently erase all personal tasks, sessions, and the user record in a single ACID MongoDB transaction (`DELETE /api/profile`).
-- **3-Tier Public, Guest & Protected Architecture:** Canonical indexable public routes (`/`, `/about`, `/privacy`) with dynamic metadata, Schema.org JSON-LD, `/robots.txt`, `/sitemap.xml`, `/llms.txt`, and `site.webmanifest`, separated cleanly from `noindex` guest auth routes (`/login`, `/register`) and protected workspaces (`/dashboard`, `/calendar`, `/profile`).
+- **Profile, Privacy & Terms, Atomic Erasure:** Update `name` and `email` (with `409` duplicate-email and stale-version checks), rotate passwords, review the `/privacy-terms` tabbed Privacy Policy and Terms of Use, or permanently erase all personal tasks, sessions, and the user record in a single ACID MongoDB transaction (`DELETE /api/profile`).
+- **3-Tier Public, Guest & Protected Architecture:** Canonical indexable public routes (`/`, `/about`, `/privacy-terms`) with dynamic metadata, Schema.org JSON-LD, `/robots.txt`, `/sitemap.xml`, `/llms.txt`, and `site.webmanifest`, separated cleanly from `noindex` guest auth routes (`/login`, `/register`) and protected workspaces (`/dashboard`, `/calendar`, `/profile`).
 - **Calm Responsive Workspace:** Things 3 and Linear inspired minimalist design supporting Light and Dark themes (`localStorage` + CSP-safe zero-FOUC pre-paint script), accessible slide-over mobile drawer, Floating Action Button, and `44x44px` minimum touch targets down to `320px` width.
 
 ---
@@ -141,7 +141,7 @@ Personal To-Do App/
 │   ├── public/                       # theme-init.js, robots.txt, llms.txt, site.webmanifest (sitemap.xml is dynamic)
 │   ├── src/
 │   │   ├── api/client.ts             # Typed fetch wrapper with AbortController & Retry-After parsing
-│   │   ├── components/               # AppShell, AuthLayout, PublicLayout, CalendarAgendaView, ConfirmModal, TaskItem, TaskModal
+│   │   ├── components/               # AppShell, AuthLayout, PublicHeader, PublicLayout, CalendarAgendaView, ConfirmModal, TaskItem, TaskModal
 │   │   ├── context/                  # AuthContext.tsx, ThemeContext.tsx
 │   │   ├── pages/                    # HomePage, AboutPage, PrivacyPage, LoginPage, RegisterPage, DashboardPage, ProfilePage, NotFoundPage
 │   │   ├── types/api.ts              # 1:1 request/response DTO contracts matching backend Zod schemas
@@ -217,7 +217,7 @@ Every query in `backend/` enforces `userId` ownership at the database boundary a
 
 ## Environment Variables
 
-Copy [.env.example](.env.example) to `.env` at the repository root and fill in your credentials locally. Never commit `.env` or share secrets.
+Copy [.env.example](.env.example) to `.env` at the repository root and fill in your credentials locally (`.env.example` lists the exact 4 variables required in Vercel Project Settings). Never commit `.env` or share secrets.
 
 | Variable | Required | Default | Purpose |
 | --- | --- | --- | --- |

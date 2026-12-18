@@ -9,7 +9,7 @@ export function PublicHeader() {
   const { pathname } = useLocation();
 
   const navLinkCls = (active: boolean) =>
-    `inline-flex min-h-[44px] items-center whitespace-nowrap rounded-lg px-2.5 text-sm font-medium transition-colors ${
+    `inline-flex min-h-[44px] items-center whitespace-nowrap rounded-lg px-2 text-sm font-medium transition-colors ${
       active
         ? 'bg-slate-100 text-slate-900 dark:bg-zinc-800 dark:text-zinc-100'
         : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100'
@@ -17,7 +17,7 @@ export function PublicHeader() {
 
   return (
     <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/95">
-      <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-2 px-3 py-2 sm:gap-4 sm:px-6">
+      <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-[clamp(1rem,3vw,1.5rem)] py-2">
         <Link
           to="/"
           className="inline-flex min-h-[44px] shrink-0 items-center gap-2.5 whitespace-nowrap text-slate-900 transition-opacity hover:opacity-90 dark:text-zinc-100"
@@ -30,7 +30,7 @@ export function PublicHeader() {
 
         <nav
           aria-label="Primary navigation"
-          className="flex flex-wrap items-center gap-3 sm:gap-5"
+          className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:gap-x-5"
         >
           <Link to="/" className={navLinkCls(pathname === '/')}>
             Home

@@ -198,7 +198,7 @@ export function DashboardPage({ forcedView }: { forcedView?: TaskView }) {
         return;
       }
       if (forcedView) {
-        navigate(nextView === 'today' ? '/dashboard' : `/dashboard?view=${nextView}`);
+        navigate(nextView === 'today' ? '/' : `/dashboard?view=${nextView}`);
         return;
       }
       const next = new URLSearchParams();

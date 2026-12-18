@@ -198,7 +198,7 @@ describe('Personal To-Do App Multi-User API & Protocol Security Suite', () => {
     const sitemapXml = await sitemapRes.text();
     assert.match(sitemapXml, /<loc>http:\/\/127\.0\.0\.1:\d+\/<\/loc>/);
     assert.match(sitemapXml, /<loc>http:\/\/127\.0\.0\.1:\d+\/about<\/loc>/);
-    assert.match(sitemapXml, /<loc>http:\/\/127\.0\.0\.1:\d+\/privacy<\/loc>/);
+    assert.match(sitemapXml, /<loc>http:\/\/127\.0\.0\.1:\d+\/privacy-terms<\/loc>/);
     assert.doesNotMatch(sitemapXml, /\/dashboard|\/login|\/register/);
 
     const regA = await requestJson<UserAuthJson>(baseUrl, '/api/auth/register', {

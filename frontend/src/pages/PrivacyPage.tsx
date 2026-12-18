@@ -17,7 +17,8 @@ export function PrivacyPage() {
       '@context': 'https://schema.org',
       '@type': 'WebPage',
       name: 'Privacy & Terms | Personal To-Do',
-      url: typeof window !== 'undefined' ? `${window.location.origin}/privacy` : undefined,
+      url:
+        typeof window !== 'undefined' ? `${window.location.origin}/privacy-terms` : undefined,
       description:
         'Plain-English privacy policy, essential cookie usage, instant self-service account deletion, and terms of use for Personal To-Do.',
     }),
@@ -29,7 +30,7 @@ export function PrivacyPage() {
     description:
       'Read Personal To-Do privacy policy and terms of use covering minimal data storage, essential login sessions, workspace privacy, and instant erasure.',
     robots: 'index, follow',
-    canonicalPath: '/privacy',
+    canonicalPath: '/privacy-terms',
     ogType: 'website',
     jsonLd,
   });

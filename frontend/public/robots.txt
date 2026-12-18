@@ -1,7 +1,7 @@
 User-agent: *
 Allow: /
 Allow: /about
-Allow: /privacy
+Allow: /privacy-terms
 Disallow: /api/
 Disallow: /dashboard
 Disallow: /calendar

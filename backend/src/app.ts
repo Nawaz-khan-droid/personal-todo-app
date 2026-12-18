@@ -110,7 +110,7 @@ export function createApp(): Express {
       'User-agent: *',
       'Allow: /',
       'Allow: /about',
-      'Allow: /privacy',
+      'Allow: /privacy-terms',
       'Disallow: /api/',
       'Disallow: /dashboard',
       'Disallow: /calendar',
@@ -130,7 +130,7 @@ export function createApp(): Express {
     const urls = [
       { path: '/', changefreq: 'weekly', priority: '1.0' },
       { path: '/about', changefreq: 'monthly', priority: '0.8' },
-      { path: '/privacy', changefreq: 'monthly', priority: '0.6' },
+      { path: '/privacy-terms', changefreq: 'monthly', priority: '0.6' },
     ];
     const items = urls
       .map(

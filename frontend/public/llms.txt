@@ -11,12 +11,8 @@
 
 ## Canonical Public Pages
 - [Home](/) - Product overview, interactive task and calendar preview, and frequently asked questions.
-- [About](/about) - Calm productivity workflow philosophy, task prioritization guide, and creator attribution.
-- [Privacy & Terms](/privacy) - Plain-English data collection scope, essential session cookie notice, self-service account deletion, and Terms of Use.
+- [About](/about) - Calm productivity philosophy, creator attribution, and upcoming product direction.
+- [Privacy & Terms](/privacy-terms) - Plain-English data collection scope, essential session cookie notice, self-service account deletion, and Terms of Use.
 
 ## Non-Indexable App Routes
 - Auth routes (`/login`, `/register`) and private user workspaces (`/dashboard`, `/calendar`, `/profile`) are marked `noindex, nofollow` and protected behind authenticated server-side session checks.
-
-## Technical Architecture
-- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS v4, Lucide icons, Light and Dark themes.
-- **Backend:** Node.js, Express, strict boundary request validation, HTTP-only session cookies, MongoDB Atlas.

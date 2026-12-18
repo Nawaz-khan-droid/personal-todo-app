@@ -36,18 +36,6 @@ function SessionReconnectCard({ message, onRetry }: { message: string; onRetry: 
   );
 }
 
-/**
- * Smart root: guests see the public landing page (/), while signed-in users land directly on Today.
- */
-function RootRoute() {
-  const { user, loading, sessionError, retrySession } = useAuth();
-  if (loading) return <SessionLoader />;
-  if (!user && sessionError) {
-    return <SessionReconnectCard message={sessionError} onRetry={retrySession} />;
-  }
-  return user ? <DashboardPage /> : <HomePage />;
-}
-
 function ProtectedRoute({ children }: { children: ReactNode }) {
   const { user, loading, sessionError, retrySession } = useAuth();
   if (loading) return <SessionLoader />;
@@ -61,7 +49,7 @@ function ProtectedRoute({ children }: { children: ReactNode }) {
 function PublicOnlyRoute({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth();
   if (loading) return <SessionLoader />;
-  if (user) return <Navigate to="/" replace />;
+  if (user) return <Navigate to="/dashboard" replace />;
   return <>{children}</>;
 }
 
@@ -71,10 +59,8 @@ export function App() {
       <AuthProvider>
         <BrowserRouter>
           <Routes>
-            {/* Smart root: public landing page for guests, Today workspace for signed-in users */}
-            <Route path="/" element={<RootRoute />} />
-
-            {/* Public indexable pages */}
+            {/* Public canonical pages (always accessible whether signed out or signed in) */}
+            <Route path="/" element={<HomePage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/privacy-terms" element={<PrivacyPage />} />
             <Route path="/privacy" element={<Navigate to="/privacy-terms" replace />} />
@@ -97,7 +83,7 @@ export function App() {
               }
             />
 
-            {/* Protected private application routes (noindex) */}
+            {/* Dedicated protected workspace routes (noindex) */}
             <Route
               path="/dashboard"
               element={

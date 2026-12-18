@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   CheckSquare,
   Hash,
+  Home,
   Info,
   ListTodo,
   LogOut,
@@ -106,28 +107,23 @@ export function AppShell({
   }
 
   const isDashboard =
-    location.pathname === '/' ||
-    location.pathname === '/dashboard' ||
-    location.pathname === '/calendar';
+    location.pathname === '/dashboard' || location.pathname === '/calendar';
   const isProfile = location.pathname === '/profile';
 
   function handleBucketClick(viewKey: TaskView) {
     if (viewKey === 'calendar') {
       navigate('/calendar');
-    } else if (
-      onSelectView &&
-      (location.pathname === '/' || location.pathname === '/dashboard')
-    ) {
+    } else if (onSelectView && location.pathname === '/dashboard') {
       onSelectView(viewKey);
     } else {
-      navigate(viewKey === 'today' ? '/' : `/dashboard?view=${viewKey}`);
+      navigate(viewKey === 'today' ? '/dashboard' : `/dashboard?view=${viewKey}`);
     }
     setDrawerOpen(false);
   }
 
   function handleTagClick(tag: string) {
     const nextTag = activeTag === tag ? '' : tag;
-    if (onSelectTag && (location.pathname === '/' || location.pathname === '/dashboard')) {
+    if (onSelectTag && location.pathname === '/dashboard') {
       onSelectTag(nextTag);
     } else {
       navigate(
@@ -144,7 +140,7 @@ export function AppShell({
       <div className="space-y-6">
         <div className="flex items-center justify-between gap-2 px-2">
           <Link
-            to="/"
+            to="/dashboard"
             className="flex min-w-0 items-center gap-2.5 text-slate-900 dark:text-zinc-100"
           >
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-900 text-white dark:bg-indigo-600">
@@ -253,6 +249,13 @@ export function AppShell({
           >
             <UserCog className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="truncate">Profile & Account</span>
+          </Link>
+          <Link
+            to="/"
+            className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-3 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-zinc-400 dark:hover:bg-zinc-800/70 dark:hover:text-zinc-100"
+          >
+            <Home className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="truncate">Home</span>
           </Link>
           <Link
             to="/about"

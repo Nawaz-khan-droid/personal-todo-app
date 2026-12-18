@@ -10,6 +10,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { PublicLayout } from '../components/PublicLayout.tsx';
+import { useAuth } from '../context/AuthContext.tsx';
 import { useSeo } from '../utils/seo.ts';
 
 interface FaqItem {
@@ -211,6 +212,7 @@ const INITIAL_PREVIEW_TASKS: Record<PreviewDayKey, PreviewTask[]> = {
 };
 
 export function HomePage() {
+  const { user } = useAuth();
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [selectedDay, setSelectedDay] = useState<PreviewDayKey>('wed');
   const [previewTasksByDay, setPreviewTasksByDay] =
@@ -312,19 +314,39 @@ export function HomePage() {
 
             {/* Symmetrical Hero CTAs */}
             <div className="flex flex-col items-stretch gap-3 pt-1 sm:flex-row sm:items-center">
-              <Link
-                to="/register"
-                className="box-border inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 text-sm font-semibold text-white transition-colors hover:bg-indigo-500"
-              >
-                <span>Get started free</span>
-                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-              </Link>
-              <Link
-                to="/login"
-                className="box-border inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-6 text-sm font-semibold text-slate-900 transition-colors hover:bg-slate-100 dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-100 dark:hover:bg-zinc-800"
-              >
-                Sign in
-              </Link>
+              {user ? (
+                <>
+                  <Link
+                    to="/dashboard"
+                    className="box-border inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 text-sm font-semibold text-white transition-colors hover:bg-indigo-500"
+                  >
+                    <span>Open Workspace</span>
+                    <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  </Link>
+                  <Link
+                    to="/calendar"
+                    className="box-border inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-6 text-sm font-semibold text-slate-900 transition-colors hover:bg-slate-100 dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-100 dark:hover:bg-zinc-800"
+                  >
+                    View Calendar
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <Link
+                    to="/register"
+                    className="box-border inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 text-sm font-semibold text-white transition-colors hover:bg-indigo-500"
+                  >
+                    <span>Get started free</span>
+                    <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  </Link>
+                  <Link
+                    to="/login"
+                    className="box-border inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-6 text-sm font-semibold text-slate-900 transition-colors hover:bg-slate-100 dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-100 dark:hover:bg-zinc-800"
+                  >
+                    Sign in
+                  </Link>
+                </>
+              )}
             </div>
           </div>
 
@@ -449,7 +471,7 @@ export function HomePage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <article className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
               <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-800 dark:bg-zinc-800 dark:text-zinc-200">
                 <ListChecks className="h-5 w-5" aria-hidden="true" />

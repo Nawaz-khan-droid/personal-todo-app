@@ -43,7 +43,7 @@ export function PublicHeader() {
               to="/dashboard"
               className="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-lg bg-indigo-600 px-3.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-500"
             >
-              Workspace
+              Open Workspace
             </Link>
           ) : (
             <Link to="/login" className={navLinkCls(pathname === '/login')}>

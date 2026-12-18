@@ -1,0 +1,16 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies & build artifacts
+node_modules/
+frontend/dist/
+dist/
+coverage/
+.vercel/
+.git/
+
+# Docs media & logs
+docs/screenshots/
+*.log

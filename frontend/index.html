@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Personal To-Do App | Private Daily Task &amp; Calendar Planner</title>
+    <meta
+      name="description"
+      content="Organize daily priorities, all-day tasks, checklists, and week schedules in a calm, private personal to-do list app built for mobile and desktop."
+    />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta property="og:site_name" content="Personal To-Do" />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content="Personal To-Do App | Private Daily Task &amp; Calendar Planner"
+    />
+    <meta
+      property="og:description"
+      content="Organize daily priorities, all-day tasks, checklists, and week schedules in a calm, private personal to-do list app built for mobile and desktop."
+    />
+    <meta name="twitter:card" content="summary" />
+    <meta
+      name="twitter:title"
+      content="Personal To-Do App | Private Daily Task &amp; Calendar Planner"
+    />
+    <meta
+      name="twitter:description"
+      content="Organize daily priorities, all-day tasks, checklists, and week schedules in a calm, private personal to-do list app built for mobile and desktop."
+    />
+    <link rel="manifest" href="/site.webmanifest" />
+    <script id="route-jsonld" type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "name": "Personal To-Do",
+            "description": "A calm personal to-do list app and day-wise calendar for private daily task planning across mobile and desktop."
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "Personal To-Do",
+            "applicationCategory": "ProductivityApplication",
+            "operatingSystem": "Web",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "featureList": [
+              "Private single-owner task lists",
+              "Day-wise week and day calendar views",
+              "All-day and local-timezone due dates",
+              "Priority levels, tags, notes, and checklists",
+              "Instant self-service account and data deletion"
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "How do I schedule both timed tasks and all-day tasks?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Pick any date inside the New Task or Edit Task sheet and toggle All-day task on, or leave it off to choose an exact clock time in your local timezone. All-day tasks stay active until midnight without turning overdue mid-day."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I access my daily task list on both mobile and desktop?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Personal To-Do adapts automatically from desktop sidebars down to 320px mobile screens with a slide-over menu and quick-add button, keeping your tasks and light or dark theme synced across every signed-in browser."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Are my personal tasks private from other users?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Every task, note, tag, and checklist belongs strictly to the signed-in account that created it. There are no public feeds, shared boards, or admin accounts, and every request verifies ownership on the server before returning data."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What happens if I edit the same task on two devices at once?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "If a task was already changed in another browser tab or device, Personal To-Do blocks the outdated save so nothing gets overwritten silently and gives you a one-click reload button to fetch the latest version."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How do I permanently delete my account and task data?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Open Profile & Account, select Delete account & all data, and confirm your current password. Your profile, all saved tasks, and every active device sign-in are erased permanently at once."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+    <script src="/theme-init.js"></script>
+  </head>
+  <body class="bg-slate-50 text-slate-900 antialiased dark:bg-zinc-950 dark:text-zinc-100 overflow-x-hidden">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

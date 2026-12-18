@@ -1,0 +1,22 @@
+# Personal To-Do
+
+> Personal To-Do is a private, responsive personal task planner and day-wise calendar web application built for individuals on mobile and desktop.
+
+## Core Capabilities
+- **Private Single-Owner Task Management:** Create, view, search, filter, edit, complete, reopen, and delete tasks with notes, priority levels (`High`, `Medium`, `Low`, `None`), tags, and checklist steps.
+- **Flexible Scheduling:** Schedule timed tasks in your local device timezone or toggle **All-day** deadlines without false mid-day overdue alerts.
+- **Overview & Day-Wise Calendar:** Switch seamlessly between `Today`, `Upcoming`, `Calendar` (`Week` grouped agenda and `Day` view), `All Tasks`, and `Completed` views.
+- **Multi-Device Continuity:** Stay signed in for 24 hours or 30 days ("Keep me signed in"), receive out-of-date edit protection across browser tabs, and sign out per device or revoke every session when changing your password.
+- **Account & Data Ownership:** Update profile details, rotate passwords, or permanently erase your account, tasks, and active sessions anytime from Profile & Account.
+
+## Canonical Public Pages
+- [Home](/) - Product overview, interactive task and calendar preview, and frequently asked questions.
+- [About](/about) - Calm productivity workflow philosophy, task prioritization guide, and creator attribution.
+- [Privacy & Terms](/privacy) - Plain-English data collection scope, essential session cookie notice, self-service account deletion, and Terms of Use.
+
+## Non-Indexable App Routes
+- Auth routes (`/login`, `/register`) and private user workspaces (`/dashboard`, `/calendar`, `/profile`) are marked `noindex, nofollow` and protected behind authenticated server-side session checks.
+
+## Technical Architecture
+- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS v4, Lucide icons, Light and Dark themes.
+- **Backend:** Node.js, Express, strict boundary request validation, HTTP-only session cookies, MongoDB Atlas.

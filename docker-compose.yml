@@ -1,0 +1,39 @@
+services:
+  mongo:
+    image: mongo:8
+    container_name: personal-todo-mongo
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: >
+        mongosh --quiet --eval "
+        try { rs.status().ok } catch (e) { rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'mongo:27017'}]}).ok }
+        "
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: personal-todo-app
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - "5000:5000"
+    environment:
+      NODE_ENV: production
+      SERVE_STATIC: "true"
+      PORT: "5000"
+      CORS_ORIGIN: http://localhost:5000
+      MONGODB_URL: mongodb://mongo:27017/?replicaSet=rs0
+      MONGODB_DB_NAME: personal_todo_app
+      JWT_SECRET: ${JWT_SECRET:-replace_with_at_least_32_char_random_hex_secret_for_docker_dev}
+
+volumes:
+  mongo_data:

@@ -1,0 +1,9 @@
+{
+  "name": "Personal To-Do",
+  "short_name": "Personal To-Do",
+  "description": "A calm personal to-do list app and day-wise calendar built for private daily task planning across mobile and desktop.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f172a"
+}

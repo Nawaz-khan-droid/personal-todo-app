@@ -1,0 +1,28 @@
+{
+  "name": "personal-todo-app",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "description": "Multi-user Personal To-Do App built with React, TypeScript, Node.js/Express, and MongoDB Atlas for Vercel Fluid Compute.",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev:backend": "npm --workspace=backend run dev",
+    "dev:frontend": "npm --workspace=frontend run dev",
+    "start": "npm --workspace=frontend run build && node backend/src/server.ts --serve-static",
+    "start:prod": "npm --workspace=frontend run build && node backend/src/server.ts --serve-static",
+    "serve": "node backend/src/server.ts --serve-static",
+    "typecheck": "npm --workspace=backend run typecheck && npm --workspace=frontend run typecheck && tsc -p api/tsconfig.json --noEmit",
+    "build": "npm --workspace=frontend run build",
+    "test": "npm --workspace=backend test",
+    "verify:security": "node scripts/verify-security.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.59.1"
+  }
+}

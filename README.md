@@ -138,7 +138,7 @@ Personal To-Do App/
 │   ├── package.json
 │   └── tsconfig.json
 ├── frontend/
-│   ├── public/                       # theme-init.js, robots.txt, llms.txt, site.webmanifest (sitemap.xml is dynamic)
+│   ├── public/                       # theme-init.js, favicon.svg, favicon.ico, llms.txt, site.webmanifest (robots.txt & sitemap.xml are dynamic)
 │   ├── src/
 │   │   ├── api/client.ts             # Typed fetch wrapper with AbortController & Retry-After parsing
 │   │   ├── components/               # AppShell, AuthLayout, PublicHeader, PublicLayout, CalendarAgendaView, ConfirmModal, TaskItem, TaskModal

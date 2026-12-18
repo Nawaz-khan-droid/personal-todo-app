@@ -61,9 +61,14 @@ function attachListeners(page, allowExpectedHttpErrorsRef) {
   });
 }
 
-function toLocalDateTimeInput(date) {
+function toLocalDateStr(date) {
   const tzOffsetMs = date.getTimezoneOffset() * 60_000;
-  return new Date(date.getTime() - tzOffsetMs).toISOString().slice(0, 16);
+  return new Date(date.getTime() - tzOffsetMs).toISOString().slice(0, 10);
+}
+
+function toLocalTimeStr(date) {
+  const tzOffsetMs = date.getTimezoneOffset() * 60_000;
+  return new Date(date.getTime() - tzOffsetMs).toISOString().slice(11, 16);
 }
 
 // Intercept structured JSON request logs from requestContext without suppressing output.
@@ -128,18 +133,31 @@ async function runE2E() {
     attachListeners(pageA, allowExpectedHttp);
     attachListeners(pageB, allowExpectedHttp);
 
-    // 1. Signed-out routing, /privacy, and theme persistence
-    allowExpectedHttp.active = true;
-    await pageA.goto(`${baseUrl}/dashboard`, { waitUntil: 'networkidle' });
-    await pageA.waitForURL('**/login');
-    recordCheck('Routing', 'Signed-out /dashboard redirects to /login', true);
+    // 1. Public pages, signed-out route protection, and persistent Dark/Light theme toggle
+    await pageA.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
+    await pageA.getByRole('heading', { level: 1, name: /A calm personal to-do list/i }).waitFor();
+    await pageA.screenshot({
+      path: path.join(SCREENSHOTS_DIR, 'home-public.png'),
+      fullPage: false,
+    });
+
+    await pageA.goto(`${baseUrl}/about`, { waitUntil: 'networkidle' });
+    await pageA.getByText('Focus by priority, finish step by step').waitFor();
 
     await pageA.goto(`${baseUrl}/privacy`, { waitUntil: 'networkidle' });
-    await pageA.getByText('Privacy & Data Ownership Notice').waitFor();
-    recordCheck('Routing', 'Signed-out /privacy renders cleanly', true);
+    await pageA.waitForURL('**/privacy-terms');
+    await pageA.getByRole('heading', { level: 1, name: 'Privacy & Terms' }).waitFor();
+    recordCheck('Public Routes', '/, /about, and /privacy -> /privacy-terms render cleanly', true);
+
+    allowExpectedHttp.active = true;
+    for (const protectedPath of ['/dashboard', '/calendar', '/profile']) {
+      await pageA.goto(`${baseUrl}${protectedPath}`, { waitUntil: 'networkidle' });
+      await pageA.waitForURL('**/login');
+    }
+    recordCheck('Routing', 'Signed-out /dashboard, /calendar, /profile redirect to /login', true);
 
     await pageA.goto(`${baseUrl}/login`, { waitUntil: 'networkidle' });
-    await pageA.getByRole('button', { name: 'Switch to dark theme' }).click();
+    await pageA.getByRole('button', { name: 'Switch to dark mode' }).click();
     const isDarkBeforeReload = await pageA.evaluate(() =>
       document.documentElement.classList.contains('dark')
     );
@@ -151,7 +169,7 @@ async function runE2E() {
     }));
     assert.equal(themeStored.cls, true);
     assert.equal(themeStored.ls, 'dark');
-    await pageA.getByRole('button', { name: 'Switch to light theme' }).click();
+    await pageA.getByRole('button', { name: 'Switch to light mode' }).click();
     allowExpectedHttp.active = false;
     recordCheck('Theme', 'Dark/Light toggle persists in localStorage across reload', true);
 
@@ -163,29 +181,26 @@ async function runE2E() {
       await pageA.getByRole('button', { name: /Sign in|Try again/ }).click();
       await pageA.waitForTimeout(250);
     }
-    await pageA.getByText(/Locked for brute-force protection/).waitFor({ timeout: 5000 });
+    await pageA.getByText(/Too many failed login attempts/).waitFor({ timeout: 5000 });
     recordCheck('Auth Security', '6th failed login shows 429 Retry-After lockout banner', true);
 
-    // Register User A via UI
+    // Register User A via UI (trigger server-side 400 validation first)
     await pageA.goto(`${baseUrl}/register`, { waitUntil: 'networkidle' });
-    // Trigger server-side 400 validation via short password bypassed or direct invalid input
-    await pageA.fill('#register-name', 'Al');
+    await pageA.fill('#register-name', userA.name);
     await pageA.fill('#register-email', userA.email);
     await pageA.fill('#register-password', 'short');
     await pageA.evaluate(() => {
-      document.querySelector('#register-password').removeAttribute('minlength');
+      document.querySelector('#register-password')?.removeAttribute('minlength');
     });
     await pageA.getByRole('button', { name: 'Create account' }).click();
     await pageA.getByText(/Password must be 8-128 characters/).waitFor();
     recordCheck('Auth Validation', 'Server Zod 400 validation renders in UI', true);
     allowExpectedHttp.active = false;
 
-    await pageA.fill('#register-name', userA.name);
-    await pageA.fill('#register-email', userA.email);
     await pageA.fill('#register-password', userA.pass1);
     await pageA.getByRole('button', { name: 'Create account' }).click();
-    await pageA.waitForURL(`${baseUrl}/`);
-    recordCheck('Auth', 'User A registered via UI and redirected to dashboard', true);
+    await pageA.waitForURL(`${baseUrl}/dashboard`);
+    recordCheck('Auth', 'User A registered via UI and redirected to /dashboard', true);
 
     // Logout & Re-login with rememberMe=true -> verify 30d HttpOnly SameSite=Lax cookie + MongoDB Session
     await pageA.getByRole('button', { name: 'Sign out' }).click();
@@ -195,7 +210,7 @@ async function runE2E() {
     await pageA.fill('#login-password', userA.pass1);
     await pageA.locator('input[name="rememberMe"]').check();
     await pageA.getByRole('button', { name: 'Sign in' }).click();
-    await pageA.waitForURL(`${baseUrl}/`);
+    await pageA.waitForURL(`${baseUrl}/dashboard`);
 
     const cookiesA = await contextA.cookies();
     const authCookie = cookiesA.find((c) => c.name === 'ptodo_auth');
@@ -215,37 +230,64 @@ async function runE2E() {
       true
     );
 
-    // Direct SPA refresh checks on /dashboard, /profile, and signed-in /privacy
-    await pageA.goto(`${baseUrl}/dashboard`, { waitUntil: 'networkidle' });
+    // Direct SPA refresh checks across all authenticated pages + sidebar verification (no Home link)
+    const desktopAside = pageA.locator('aside').first();
+    assert.equal(await desktopAside.locator('a', { hasText: /^Home$/ }).count(), 0);
+
+    await pageA.goto(`${baseUrl}/dashboard?view=all`, { waitUntil: 'networkidle' });
     await pageA.reload({ waitUntil: 'networkidle' });
     await pageA.getByRole('heading', { name: 'All Tasks' }).waitFor();
 
+    await pageA.goto(`${baseUrl}/calendar`, { waitUntil: 'networkidle' });
+    await pageA.reload({ waitUntil: 'networkidle' });
+    await pageA.getByRole('heading', { name: 'Calendar' }).waitFor();
+
     await pageA.goto(`${baseUrl}/profile`, { waitUntil: 'networkidle' });
     await pageA.reload({ waitUntil: 'networkidle' });
-    await pageA.getByRole('heading', { name: 'Profile & Security' }).waitFor();
+    await pageA.getByRole('heading', { name: 'Profile & Account' }).waitFor();
 
-    await pageA.goto(`${baseUrl}/privacy`, { waitUntil: 'networkidle' });
-    await pageA.getByText('Privacy & Data Ownership Notice').waitFor();
-    await pageA.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
-    recordCheck('Routing', 'Direct refresh on /dashboard, /profile, and signed-in /privacy works without 404', true);
+    await pageA.goto(`${baseUrl}/privacy-terms`, { waitUntil: 'networkidle' });
+    await pageA.getByRole('heading', { name: 'Privacy & Terms' }).waitFor();
 
-    // 3. Create Overdue, Upcoming, Undated (+ 150-char unbroken URL wrap check) & Temp tasks via UI
-    const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000);
-    const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    await pageA.goto(`${baseUrl}/dashboard?view=all`, { waitUntil: 'networkidle' });
+    recordCheck(
+      'Routing',
+      'Direct refresh on /dashboard, /calendar, /profile, /privacy-terms works cleanly; no Home in sidebar',
+      true
+    );
+
+    // 3. Create Overdue, Today All-day, Upcoming, & Undated tasks via new TaskModal UI
+    const now = new Date();
+    const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+    const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
     const longUrlTitle = `Overdue Sprint Review https://example.com/${'a'.repeat(115)}`;
 
-    async function createTaskViaModal({ title, description, priority, dueDateObj, testClearDate }) {
+    async function createTaskViaModal({
+      title,
+      description = '',
+      priorityLabel = 'Medium',
+      dueDateObj = null,
+      allDay = false,
+      testClearDate = false,
+    }) {
       await pageA.getByRole('button', { name: 'New Task' }).click();
       await pageA.fill('#task-title-input', title);
-      await pageA.fill('#task-desc-input', description);
-      await pageA.selectOption('#task-priority-select', priority);
+      if (description) {
+        await pageA.fill('#task-desc-input', description);
+      }
+      await pageA.getByRole('radio', { name: priorityLabel }).click();
       if (dueDateObj) {
-        await pageA.fill('#task-due-input', toLocalDateTimeInput(dueDateObj));
+        await pageA.fill('#task-due-date', toLocalDateStr(dueDateObj));
+        if (allDay) {
+          await pageA.getByRole('switch', { name: 'Toggle all-day task' }).click();
+        } else {
+          await pageA.fill('#task-due-time', toLocalTimeStr(dueDateObj));
+        }
       }
       if (testClearDate) {
-        await pageA.fill('#task-due-input', toLocalDateTimeInput(tomorrow));
-        await pageA.getByRole('button', { name: 'Clear date' }).click();
-        assert.equal(await pageA.inputValue('#task-due-input'), '');
+        await pageA.fill('#task-due-date', toLocalDateStr(tomorrow));
+        await pageA.getByRole('button', { name: 'Clear' }).click();
+        assert.equal(await pageA.inputValue('#task-due-date'), '');
       }
       await pageA.getByRole('button', { name: 'Create task' }).click();
       await pageA.locator('[role="dialog"]').waitFor({ state: 'detached' });
@@ -254,19 +296,26 @@ async function runE2E() {
     await createTaskViaModal({
       title: 'Submit Sprint Architecture Slides',
       description: 'Finalize database compound index notes and capacity table',
-      priority: 'high',
+      priorityLabel: 'High',
       dueDateObj: yesterday,
+    });
+    await createTaskViaModal({
+      title: 'Daily Standup Prep',
+      description: 'Review sprint blockers',
+      priorityLabel: 'Medium',
+      dueDateObj: now,
+      allDay: true,
     });
     await createTaskViaModal({
       title: 'Upcoming Dentist Visit',
       description: 'Routine dental checkup downtown',
-      priority: 'medium',
+      priorityLabel: 'Medium',
       dueDateObj: tomorrow,
     });
     await createTaskViaModal({
       title: 'Undated Backlog Reading',
       description: 'Read distributed systems paper',
-      priority: 'low',
+      priorityLabel: 'Low',
       testClearDate: true,
     });
 
@@ -274,49 +323,63 @@ async function runE2E() {
     const kpiSection = pageA.locator('section[aria-label="Task overview counts"]');
     await pageA.waitForFunction(
       () =>
-        document.querySelectorAll('article').length === 3 &&
-        /Pending\s*3/.test(
+        document.querySelectorAll('article').length === 4 &&
+        /Today\s*2/.test(
           document.querySelector('section[aria-label="Task overview counts"]')?.textContent || ''
         )
     );
     const kpiText = await kpiSection.innerText();
-    assert.match(kpiText, /Pending\s+3/);
-    assert.match(kpiText, /Upcoming\s+1/);
+    assert.match(kpiText, /Today\s+2/);
     assert.match(kpiText, /Overdue\s+1/);
+    assert.match(kpiText, /Upcoming\s+2/);
     assert.match(kpiText, /Completed\s+0/);
 
-    const taskTitlesOrder = await pageA.locator('article h3').allInnerTexts();
-    assert.equal(taskTitlesOrder.length, 3);
-    assert.equal(taskTitlesOrder[2], 'Undated Backlog Reading');
+    // Switch sort to Due date and verify undated task sorts last
+    await pageA.selectOption('select[aria-label="Sort tasks"]', 'dueAt');
+    await pageA.waitForFunction(
+      () => document.querySelectorAll('article h3')[3]?.textContent === 'Undated Backlog Reading'
+    );
+    await pageA.selectOption('select[aria-label="Sort tasks"]', 'priority');
 
     const dbSummaryCounts = await Promise.all([
       Task.countDocuments({ userId: userADoc._id, status: 'pending' }),
       Task.countDocuments({ userId: userADoc._id, status: 'completed' }),
     ]);
-    assert.deepEqual(dbSummaryCounts, [3, 0]);
-    recordCheck('Task CRUD & Sort', 'Created Overdue/Upcoming/Undated tasks; undated sorts last', true);
+    assert.deepEqual(dbSummaryCounts, [4, 0]);
+    recordCheck('Task CRUD & Sort', 'Created Overdue/All-day/Upcoming/Undated tasks; undated sorts last', true);
 
-    // Capture Desktop Light & Dark Dashboard screenshots cleanly before overflow stress-test
+    // Capture Desktop Light & Dark Dashboard screenshots cleanly
     await pageA.screenshot({
       path: path.join(SCREENSHOTS_DIR, 'dashboard-light.png'),
       fullPage: true,
     });
-    await pageA.getByRole('button', { name: 'Switch to dark theme' }).click();
+    await pageA.getByRole('button', { name: 'Switch to dark mode' }).click();
     await pageA.waitForTimeout(150);
     await pageA.screenshot({
       path: path.join(SCREENSHOTS_DIR, 'dashboard-dark.png'),
       fullPage: true,
     });
-    await pageA.getByRole('button', { name: 'Switch to light theme' }).click();
+    await pageA.getByRole('button', { name: 'Switch to light mode' }).click();
     await pageA.waitForTimeout(150);
 
-    // Edit task 1 temporarily to inject a 150-char unbroken URL to prove zero horizontal overflow on mobile
+    // Verify Calendar view renders Week agenda + All day badge cleanly and capture screenshot
+    await pageA.goto(`${baseUrl}/calendar`, { waitUntil: 'networkidle' });
+    await pageA.getByText('Daily Standup Prep').waitFor();
+    await pageA.getByText('All day').first().waitFor();
+    await pageA.screenshot({
+      path: path.join(SCREENSHOTS_DIR, 'calendar-agenda.png'),
+      fullPage: true,
+    });
+    await pageA.goto(`${baseUrl}/dashboard?view=all`, { waitUntil: 'networkidle' });
+    await pageA.waitForFunction(() => document.querySelectorAll('article').length === 4);
+    recordCheck('Calendar View', 'Day-wise Calendar & All-day badge render cleanly', true);
+
+    // Inject 150-char unbroken URL temporarily to prove zero horizontal overflow on mobile
     await pageA.getByRole('button', { name: 'Edit "Submit Sprint Architecture Slides"' }).click();
     await pageA.fill('#task-title-input', longUrlTitle);
     await pageA.getByRole('button', { name: 'Save changes' }).click();
     await pageA.getByText(longUrlTitle).waitFor();
 
-    // Mobile Ergonomics & Horizontal Overflow Audit at 375x812 and 320x568
     for (const vp of [
       { width: 375, height: 812 },
       { width: 320, height: 568 },
@@ -334,7 +397,6 @@ async function runE2E() {
         });
       }
 
-      // Open drawer via hamburger, verify Escape closes, re-open and verify backdrop click closes
       await pageA.getByRole('button', { name: 'Open navigation menu' }).click();
       await pageA.locator('aside').last().waitFor({ state: 'visible' });
       if (vp.width === 375) {
@@ -346,20 +408,17 @@ async function runE2E() {
       await pageA.keyboard.press('Escape');
       await pageA.getByRole('button', { name: 'Close navigation menu' }).waitFor({ state: 'detached' });
 
-      // Re-open and verify backdrop click closes drawer cleanly too
       await pageA.getByRole('button', { name: 'Open navigation menu' }).click();
       await pageA.getByRole('button', { name: 'Close navigation menu' }).waitFor({ state: 'visible' });
       await pageA.mouse.click(vp.width - 10, 300);
       await pageA.getByRole('button', { name: 'Close navigation menu' }).waitFor({ state: 'detached' });
 
-      // Click FAB on mobile -> modal opens cleanly & fits viewport
       await pageA.getByRole('button', { name: 'Create new task' }).click();
       await pageA.locator('#task-modal-title').waitFor();
       await pageA.keyboard.press('Escape');
       await pageA.locator('#task-modal-title').waitFor({ state: 'detached' });
     }
     await pageA.setViewportSize({ width: 1280, height: 800 });
-    // Restore readable task title after overflow check
     await pageA.getByRole('button', { name: `Edit "${longUrlTitle}"` }).click();
     await pageA.fill('#task-title-input', 'Submit Sprint Architecture Slides');
     await pageA.getByRole('button', { name: 'Save changes' }).click();
@@ -370,35 +429,32 @@ async function runE2E() {
       true
     );
 
-    // Sidebar buckets, Priority filter, Search (AbortController + unmatched empty state), Toggle, Edit, Delete
-    await pageA.locator('aside').getByRole('button', { name: /Overdue/ }).click();
-    await pageA.waitForFunction(() => document.querySelectorAll('article').length === 1);
-    await pageA.locator('aside').getByRole('button', { name: /Upcoming/ }).click();
+    // Filters, Search, Toggle, Edit, Delete
+    await desktopAside.getByRole('button', { name: /Upcoming/ }).click();
+    await pageA.waitForFunction(() => document.querySelectorAll('article').length === 2);
     await pageA.getByText('Upcoming Dentist Visit').waitFor();
-    assert.equal(await pageA.locator('article').count(), 1);
-    await pageA.locator('aside').getByRole('button', { name: /All Tasks/ }).click();
-    await pageA.waitForFunction(() => document.querySelectorAll('article').length === 3);
+    await desktopAside.getByRole('button', { name: /All Tasks/ }).click();
+    await pageA.waitForFunction(() => document.querySelectorAll('article').length === 4);
 
     await pageA.selectOption('select[aria-label="Filter by priority"]', 'high');
     await pageA.waitForFunction(() => document.querySelectorAll('article').length === 1);
     await pageA.selectOption('select[aria-label="Filter by priority"]', 'all');
-    await pageA.waitForFunction(() => document.querySelectorAll('article').length === 3);
+    await pageA.waitForFunction(() => document.querySelectorAll('article').length === 4);
 
     const searchBox = pageA.locator('input[aria-label="Search tasks"]');
     await searchBox.type('check', { delay: 20 });
-    await pageA.fill('input[aria-label="Search tasks"]', 'dental');
+    await searchBox.fill('dental');
     await pageA.waitForFunction(() => document.querySelectorAll('article').length === 1);
     await searchBox.fill('zzz-no-match-zzz');
     await pageA.getByText('No matching tasks').waitFor();
     await pageA.getByRole('button', { name: 'Clear search' }).click();
-    await pageA.waitForFunction(() => document.querySelectorAll('article').length === 3);
+    await pageA.waitForFunction(() => document.querySelectorAll('article').length === 4);
 
     // Toggle task complete -> version increments -> KPI updates -> reopen -> edit -> delete temp task
-    const upcomingToggle = pageA.getByRole('button', { name: 'Mark "Upcoming Dentist Visit" complete' });
-    await upcomingToggle.click();
+    await pageA.getByRole('button', { name: 'Mark "Upcoming Dentist Visit" complete' }).click();
+    await pageA.getByRole('button', { name: 'Completed (1)' }).click();
     await pageA.getByRole('button', { name: 'Reopen "Upcoming Dentist Visit"' }).waitFor();
     const kpiAfterToggle = await kpiSection.innerText();
-    assert.match(kpiAfterToggle, /Pending\s+2/);
     assert.match(kpiAfterToggle, /Completed\s+1/);
     const completedTaskDb = await Task.findOne({
       userId: userADoc._id,
@@ -418,7 +474,7 @@ async function runE2E() {
     await createTaskViaModal({
       title: 'Temporary Task To Delete',
       description: 'Will be deleted via modal',
-      priority: 'low',
+      priorityLabel: 'Low',
     });
     await pageA.getByRole('button', { name: 'Delete "Temporary Task To Delete"' }).click();
     await pageA.getByRole('dialog').getByRole('button', { name: 'Delete task' }).click();
@@ -437,7 +493,7 @@ async function runE2E() {
     await pageB.fill('#register-email', userB.email);
     await pageB.fill('#register-password', userB.pass);
     await pageB.getByRole('button', { name: 'Create account' }).click();
-    await pageB.waitForURL(`${baseUrl}/`);
+    await pageB.waitForURL(`${baseUrl}/dashboard`);
     await pageB.getByRole('button', { name: 'New Task' }).click();
     await pageB.fill('#task-title-input', 'Bob Private Task');
     await pageB.getByRole('button', { name: 'Create task' }).click();
@@ -472,23 +528,23 @@ async function runE2E() {
     // Two-Tab 409 conflict banner test
     const pageA2 = await contextA.newPage();
     attachListeners(pageA2, allowExpectedHttp);
-    await pageA2.goto(`${baseUrl}/`, { waitUntil: 'networkidle' });
+    await pageA2.goto(`${baseUrl}/dashboard?view=all`, { waitUntil: 'networkidle' });
     await pageA2.getByText('Upcoming Dentist Checkup').waitFor();
 
-    // Tab 1 edits task -> version bumps
     await pageA.getByRole('button', { name: 'Edit "Upcoming Dentist Checkup"' }).click();
     await pageA.fill('#task-title-input', 'Dentist Checkup Tab1 Wins');
     await pageA.getByRole('button', { name: 'Save changes' }).click();
     await pageA.getByText('Dentist Checkup Tab1 Wins').waitFor();
 
-    // Tab 2 still holds stale version -> click toggle -> 409 -> shows conflict banner -> click Refresh tasks
     await pageA2.getByRole('button', { name: 'Mark "Upcoming Dentist Checkup" complete' }).click();
-    await pageA2.getByText(/A task was modified in another session/).waitFor();
+    await pageA2
+      .getByText('This item was updated in another tab or device. Reload to get the latest version.')
+      .waitFor();
     await pageA2.screenshot({
       path: path.join(SCREENSHOTS_DIR, 'conflict-banner.png'),
       fullPage: false,
     });
-    await pageA2.getByRole('button', { name: 'Refresh tasks' }).click();
+    await pageA2.getByRole('button', { name: 'Reload tasks' }).click();
     await pageA2.getByText('Dentist Checkup Tab1 Wins').waitFor();
     allowExpectedHttp.active = false;
     recordCheck('Concurrency 409', 'Two-tab stale toggle triggers 409 banner and reloads latest state', true);
@@ -497,7 +553,7 @@ async function runE2E() {
     await pageA.goto(`${baseUrl}/profile`, { waitUntil: 'networkidle' });
     await pageA.fill('#profile-name', 'Alice E2E Renamed');
     await pageA.getByRole('button', { name: 'Save profile' }).click();
-    await pageA.getByText('Profile details updated.').waitFor();
+    await pageA.getByText('Profile details saved.').waitFor();
 
     allowExpectedHttp.active = true;
     await pageA.fill('#profile-email', userB.email);
@@ -511,7 +567,6 @@ async function runE2E() {
     allowExpectedHttp.active = false;
     recordCheck('Profile OCC & 409', 'Profile update increments version and shows 409 on duplicate email', true);
 
-    // Change Password in Tab 1 -> redirects to /login, MongoDB sessions=0, tokenVersion=1, Tab 2 loses access
     await pageA.fill('#current-password', userA.pass1);
     await pageA.fill('#new-password', userA.pass2);
     await pageA.getByRole('button', { name: 'Update password' }).click();
@@ -536,11 +591,10 @@ async function runE2E() {
       true
     );
 
-    // Log back in with rotated password -> Delete Account & Data -> Zero-Orphan MongoDB Verification
     await pageA.fill('#login-email', userA.email);
     await pageA.fill('#login-password', userA.pass2);
     await pageA.getByRole('button', { name: 'Sign in' }).click();
-    await pageA.waitForURL(`${baseUrl}/`);
+    await pageA.waitForURL(`${baseUrl}/dashboard`);
 
     await pageA.goto(`${baseUrl}/profile`, { waitUntil: 'networkidle' });
     await pageA.getByRole('button', { name: 'Delete Account & Data' }).click();

@@ -38,6 +38,16 @@
 <table>
   <tr>
     <td width="50%">
+      <strong>Public Landing &amp; Interactive Preview</strong><br />
+      <img src="docs/screenshots/home-public.png" alt="Public Landing Page" />
+    </td>
+    <td width="50%">
+      <strong>Day-Wise Calendar &amp; Week Agenda</strong><br />
+      <img src="docs/screenshots/calendar-agenda.png" alt="Calendar Agenda View" />
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
       <strong>Desktop Workspace (Light Theme)</strong><br />
       <img src="docs/screenshots/dashboard-light.png" alt="Desktop Light Dashboard" />
     </td>
@@ -52,17 +62,17 @@
       <img src="docs/screenshots/conflict-banner.png" alt="Two-Tab Optimistic Concurrency Conflict Banner" />
     </td>
     <td width="50%">
-      <strong>Profile, Security & Atomic Account Erasure</strong><br />
+      <strong>Profile, Security &amp; Atomic Account Erasure</strong><br />
       <img src="docs/screenshots/profile-security.png" alt="Profile Security and Erasure Settings" />
     </td>
   </tr>
   <tr>
     <td width="50%">
-      <strong>Mobile Workspace & 150-Char URL Wrap (375x812)</strong><br />
+      <strong>Mobile Workspace &amp; 150-Char URL Wrap (375x812)</strong><br />
       <img src="docs/screenshots/mobile-dashboard.png" alt="Mobile Dashboard Layout" />
     </td>
     <td width="50%">
-      <strong>Mobile Navigation Drawer & Backdrop</strong><br />
+      <strong>Mobile Navigation Drawer &amp; Backdrop</strong><br />
       <img src="docs/screenshots/mobile-drawer.png" alt="Mobile Slide-Over Navigation Drawer" />
     </td>
   </tr>
@@ -283,7 +293,7 @@ Open `http://localhost:5000` once healthy. Stop and remove containers with `dock
 
 ### 4. Vercel Hobby Serverless Deployment (`bom1`)
 
-1. Import the repository into Vercel with Root Directory `./`, Framework Preset `Vite` (handled automatically via [vercel.json](vercel.json)), and Node.js Version `24.x`.
+1. Import the repository into Vercel with Root Directory `./`, Framework Preset `Other` (`"framework": null` handled automatically via [vercel.json](vercel.json)), and Node.js Version `24.x`.
 2. Add the following variables in **Vercel Project Settings -> Environment Variables** (do not set `VERCEL` manually; Vercel injects it automatically):
    - `MONGODB_URL`
    - `MONGODB_DB_NAME=personal_todo_app`
